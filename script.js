@@ -1,11 +1,11 @@
 let deck = {};
+let scores = [];
 let darkMode = false;
 let hideInput = false;
 let back = false;
 let index = 0;
 let wrongStreak = 0;
 let rightStreak = 0;
-let num
 const correct  = document.getElementById("correct");
 
 // Download .json of the deck
@@ -51,12 +51,24 @@ function addCard() {
   let value = prompt("Enter side 2");
   deck[key] = value;
   storeDeck();
-} 
+}
+
+function alternateDeck() {
+  let deck2 = {};
+  for (let i = 0; i < keys.length; i++) {
+    deck2[deck[keys[i]]] = keys[i];
+  }
+  deck = deck2;
+  keys = Object.keys(deck);
+  index = 0;
+  storeDeck();
+  update();
+}
 
 function seeDeck() {
   let string = "";
   for (let i = 0; i < keys.length; i++) {
-    string += keys[i] + " : " + deck[keys[i]] + "\n";
+    string += keys[i] + " : " + deck[keys[i]] + " : " + scores[i] + "\n";
   }
   alert(string)
 }
@@ -66,14 +78,26 @@ function checkAnswer() {
   if (document.getElementById("entry").value.trim().toLowerCase() == (deck[keys[index]]).toLowerCase()) { 
     correct.style.color = "green"
     correct.textContent = "Correct";
-    //index++;
-    index = Math.floor(Math.random() * keys.length);
+    for (let i = 0; i < scores.length; i++) {
+      scores[i]--;
+      if (scores[i] < 0) { scores[i] = 0; }
+    }
+    scores[index] += scores.length;
+    // Finds next index
+    let lowestNumIndex = 0;
+    for (let i = 0; i < scores.length; i++) {
+      if (scores[i] < scores[lowestNumIndex]) {
+        lowestNumIndex = i;
+      }
+    }
+    index = lowestNumIndex
     wrongStreak = 0;
     rightStreak++;
     back = false;
   } else {
     correct.style.color = "red"
-    correct.textContent = "Incorrect"; 
+    correct.textContent = "Incorrect";
+    score[index] -= scores.length+5;
     wrongStreak++;
     rightStreak = 0;
     if (wrongStreak >= 2) {
@@ -81,6 +105,7 @@ function checkAnswer() {
     }
   }
   document.getElementById("entry").value = "";
+  storeDeck();
   setTimeout(function() {
     correct.textContent = "";
     document.getElementById("solution").textContent = "";
@@ -92,7 +117,7 @@ function checkAnswer() {
 function update() {
   if (back) { text.textContent = deck[keys[index]]; }
   else { text.textContent = keys[index]; }
-  document.getElementById("stats").textContent = "Current streak: " + rightStreak;
+  document.getElementById("stats").textContent = "Current streak: " + rightStreak + "\nThis card\'s score: " + scores[index];
   if (hideInput) { document.getElementById("entry").style.visibility = "hidden"; }
   else { document.getElementById("entry").style.visibility = "visible"; }
   
@@ -104,12 +129,22 @@ function update() {
   }
 }
 
-storeDeck();
+// Load local storage
+for (let i = 0; i < localStorage.length; i++) {
+  const key = localStorage.key(i);
+  const value = localStorage.getItem(key)
+  deck[key] = value;
+}
 
 // Load first card
 let keys = Object.keys(deck);
 const text = document.getElementById("cardText");
 text.textContent = keys[index];
+
+// Initialize scores list
+for (let i = 0; i < keys.length; i++) {
+  scores.push(0);
+}
 
 document.addEventListener("keydown", (e) => {
   keys = Object.keys(deck);
@@ -149,5 +184,3 @@ document.getElementById("upload").addEventListener("change", function() {
   };
   reader.readAsText(file);
 });
-
-
