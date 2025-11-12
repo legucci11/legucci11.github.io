@@ -97,7 +97,7 @@ function checkAnswer() {
   } else {
     correct.style.color = "red"
     correct.textContent = "Incorrect";
-    score[index] -= scores.length+5;
+    scores[index] -= scores.length+5;
     wrongStreak++;
     rightStreak = 0;
     if (wrongStreak >= 2) {
